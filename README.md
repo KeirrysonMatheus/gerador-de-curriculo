@@ -2,6 +2,8 @@
 
 Aplicação web para criar currículos completos direto no navegador, sem cadastro e sem servidor. Nasceu de um problema real: minha avó queria montar um currículo e não sabia por onde começar — então fiz uma ferramenta simples o bastante para ela usar sozinha.
 
+**▶ Use agora: https://keirrysonmatheus.github.io/gerador-de-curriculo/**
+
 ## O que faz
 
 - **CRUD completo** de seções e itens: adicionar, editar, reordenar (arrastando ou pelas setas) e remover experiências, formação, habilidades e seções personalizadas
