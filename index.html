@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Construtor de currículos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style id="pg"></style>
+<style>
+:root{--bg:#F5F6F8;--sf:#fff;--tx:#171717;--t2:#737373;--bd:#E5E7EB;--ac:#2563EB;--a2:#EFF6FF}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.top h1{font-size:15px;font-weight:600;margin:0}
+.top small{color:var(--t2);margin-right:auto}
+.btn{border:1px solid var(--bd);background:var(--sf);border-radius:8px;padding:6px 12px;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--bg)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.p:hover{background:#1d4ed8}
+#tabs{display:none;gap:6px}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:230px minmax(300px,1fr) minmax(380px,1.15fr)}
+#nav{background:var(--sf);border-right:1px solid var(--bd);padding:12px;overflow:auto}
+#nav ul{list-style:none;margin:4px 0;padding:0}
+#nav li,.nl{display:flex;align-items:center;border-radius:8px}
+#nav li.on,.nl.on{background:var(--a2)}
+.nb{flex:1;text-align:left;border:0;background:none;padding:7px 8px;cursor:pointer;border-radius:8px;white-space:nowrap}
+.nb:hover{background:var(--bg)}
+.on>.nb{color:var(--ac);font-weight:500}
+.gr{cursor:grab;color:var(--t2);padding:0 4px;user-select:none}
+.eye{border:0;background:none;cursor:pointer;color:var(--t2);padding:4px 8px}
+.add{display:flex;gap:6px;margin-top:10px}.add select{flex:1;min-width:0;margin:0}
+#ed{overflow:auto;padding:20px}
+#ed h2{font-size:18px;margin:0 0 14px}
+label{display:block;margin-bottom:12px;font-weight:500;font-size:13px}
+input,textarea,select{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--sf);font-weight:400}
+input[type=checkbox]{width:auto;margin:0 6px 0 0}
+input[type=range]{padding:0;border:0}
+input[type=color]{padding:2px;height:36px;width:80px}
+input.bad{border-color:#dc2626}
+.er{display:none;color:#dc2626;font-weight:400}
+input.bad~.er{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.card summary{cursor:pointer;font-weight:600;margin-bottom:10px}
+.ab{display:flex;gap:6px;margin-bottom:10px}
+.sh{display:flex;gap:8px;margin-bottom:14px}
+.st{font-size:18px;font-weight:600;margin:0}
+.em{color:var(--t2);background:var(--sf);border:1px dashed var(--bd);border-radius:10px;padding:16px;text-align:center}
+#pv{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--bd)}
+.tb{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--sf);border-bottom:1px solid var(--bd);color:var(--t2);font-size:13px}
+.tb label{display:inline;margin:0}.tb input{width:150px;margin:0;padding:0}
+.stage{flex:1;overflow:auto;padding:20px 16px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#171717;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.show{opacity:1}#toast.err{background:#b91c1c}
+/* Currículo */
+.paper{--z:.8;--c:#111;--ff:Inter,Arial,sans-serif;--fs:10pt;--g:6px;--m:14mm;zoom:var(--z);width:210mm;min-height:297mm;margin:0 auto;padding:var(--m);background:#fff;color:#111;box-shadow:0 1px 8px rgba(0,0,0,.14);font-family:var(--ff);font-size:var(--fs);line-height:1.4}
+.paper h1{font-size:2em;line-height:1.15;margin:0;letter-spacing:-.01em}
+.paper .hl{font-weight:500;color:var(--c);margin:2px 0 3px}
+.paper .ct{font-size:.9em;color:#444}
+.paper h2{font-size:.95em;letter-spacing:.08em;text-transform:uppercase;color:var(--c);border-bottom:1.5px solid var(--c);padding-bottom:2px;margin:calc(var(--g)*2.2) 0 var(--g);break-after:avoid}
+.paper p{margin:0 0 3px}
+.paper .en{break-inside:avoid;margin-bottom:var(--g)}
+.paper .rw{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.paper .rw span+span{font-weight:400;white-space:nowrap;color:#444}
+.paper .sb{font-style:italic;color:#444;font-size:.92em}
+.paper ul{margin:3px 0 0;padding-left:1.2em}.paper li{margin:1px 0}
+@media(max-width:900px){
+.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+#tabs{display:flex}
+#nav{border:0;border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;overflow-x:auto;padding:6px 10px}
+#nav ul{display:flex;margin:0}#nav li{flex:none}
+.add{margin:0;flex:none}
+#pv{border:0;grid-row:1/3}
+body[data-tab=pv] #nav,body[data-tab=pv] #ed{display:none}
+body:not([data-tab=pv]) #pv{display:none}
+body[data-tab=pv] #tabs [data-tab=pv],body:not([data-tab=pv]) #tabs [data-tab=ed]{background:var(--a2);color:var(--ac)}}
+@media print{
+html,body{height:auto;background:#fff}body{display:block}
+.top,#nav,#ed,.tb,#toast{display:none!important}
+.app{display:block!important}#pv{display:block!important;border:0}
+.stage{overflow:visible;padding:0}
+.paper{zoom:1!important;box-shadow:none;width:auto;min-height:0;padding:0}}
+</style>
+</head>
+<body data-tab="ed">
+<header class="top">
+ <h1>Construtor de currículos</h1><small id="sv" aria-live="polite"></small>
+ <div id="tabs" role="group" aria-label="Alternar painel"><button class="btn" data-tab="ed">Editar</button><button class="btn" data-tab="pv">Visualizar</button></div>
+ <button class="btn" id="clr">Limpar</button><button class="btn" id="imb">Importar JSON</button><button class="btn" id="exj">Exportar JSON</button><button class="btn p" id="pdf">Exportar PDF</button>
+ <input type="file" id="imp" accept="application/json,.json" hidden>
+</header>
+<main class="app">
+ <nav id="nav" aria-label="Seções do currículo">
+  <div class="nl" id="n-p"><button class="nb" data-go="p">Dados pessoais</button></div>
+  <ul id="ni"></ul>
+  <div class="nl" id="n-c"><button class="nb" data-go="c">Personalizar</button></div>
+  <div class="add"><select id="add" aria-label="Tipo de nova seção"></select><button class="btn" id="addb">Adicionar</button></div>
+ </nav>
+ <section id="ed" aria-label="Editor"></section>
+ <section id="pv" aria-label="Pré-visualização">
+  <div class="tb"><label for="zm">Zoom</label><input id="zm" type="range" min=".3" max="1.2" step=".05"><span>Folha A4</span></div>
+  <div class="stage"><article id="paper" class="paper"></article></div>
+ </section>
+</main>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),KEY='resume-builder-v2',
+MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],
+FF={inter:'Inter,Arial,sans-serif',arial:'Arial,Helvetica,sans-serif',serif:'Georgia,"Times New Roman",serif'},
+uid=()=>Math.random().toString(36).slice(2,8),
+esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+ne=()=>({t:'',s:'',a:'',b:'',cur:false,d:''}),nk=()=>({l:'',v:''}),
+CAT=[['Resumo','text'],['Experiência','entries'],['Projetos','entries'],['Formação','entries'],['Competências','skills'],['Idiomas','skills'],['Certificações e licenças','entries'],['Cursos e desenvolvimento','entries'],['Voluntariado','entries'],['Prêmios e conquistas','entries'],['Publicações','entries'],['Pesquisa','entries'],['Atividades extracurriculares','entries'],['Interesses profissionais','text'],['Referências','text'],['Nova seção (entradas)','entries'],['Nova seção (texto)','text'],['Nova seção (categorias)','skills']],
+DCFG={color:'#111111',font:'inter',size:10,gap:6,margin:14,date:'m'},
+mk=(n,t,x={})=>({id:uid(),title:n,type:t,vis:true,text:'',items:[],...x}),
+demo=()=>({p:{name:'Ana Beatriz Lima',title:'Analista de Dados | SQL, Python, Power BI',city:'São Paulo/SP',phone:'(11) 90000-0000',email:'ana.lima@email.com',links:'linkedin.com/in/analima\ngithub.com/analima'},
+sec:[mk('Resumo','text',{text:'Analista de dados com 3 anos de experiência em transformar dados de negócio em dashboards e relatórios que apoiam decisões. Busco oportunidades em análise de dados e BI.'}),
+mk('Experiência','entries',{items:[{t:'Empresa Exemplo — Analista de Dados',s:'São Paulo/SP | Tempo integral',a:'2023-02',b:'',cur:true,d:'Criei dashboards em Power BI usados semanalmente pela diretoria.\nReduzi em 40% o tempo de geração dos relatórios com automações em Python.'}]}),
+mk('Projetos','entries',{items:[{t:'Painel de Vendas',s:'Projeto pessoal | github.com/analima/painel-vendas',a:'2024-05',b:'2024-07',cur:false,d:'Painel interativo com dados públicos de varejo, consultas em SQL e visualizações em Python.'}]}),
+mk('Competências','skills',{items:[{l:'Dados',v:'SQL, Python, Pandas, Power BI, Excel'},{l:'Ferramentas',v:'Git, GitHub, Jupyter'},{l:'Comportamentais',v:'Comunicação, organização, trabalho em equipe'}]}),
+mk('Formação','entries',{items:[{t:'Universidade Exemplo',s:'Bacharelado em Sistemas de Informação',a:'2019-02',b:'2022-12',cur:false,d:''}]}),
+mk('Idiomas','text',{text:'Inglês avançado | Espanhol básico'})],
+cfg:{...DCFG}}),
+blank=()=>({p:{name:'',title:'',city:'',phone:'',email:'',links:''},sec:[mk('Resumo','text'),mk('Experiência','entries',{items:[ne()]}),mk('Formação','entries',{items:[ne()]}),mk('Competências','skills',{items:[nk()]})],cfg:{...DCFG}}),
+ok=o=>o&&o.p&&Array.isArray(o.sec)&&o.cfg;
+let S,act='p';
+try{localStorage.removeItem('resume-builder-v1')}catch(e){}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!ok(S))S=demo();
+
+function toast(m,k){const t=$('#toast');t.textContent=m;t.className='show '+(k||'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',4000)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$('#sv').textContent='Salvo automaticamente'}catch(e){$('#sv').textContent='Não foi possível salvar'}}
+const up=()=>{save();pv()};
+
+/* Preview */
+const fd=v=>{if(!v)return'';const[y,m]=v.split('-'),f=S.cfg.date;return f=='y'||!m?y:f=='n'?m+'/'+y:MES[+m-1]+'/'+y},
+dr=e=>{const a=fd(e.a),b=e.cur?(a?'atual':'Em andamento'):fd(e.b);return[a,b].filter(Boolean).join(' – ')};
+function rs(s){
+ if(!s.vis)return'';let b='';
+ if(s.type=='text')b=s.text.trim()?`<p>${esc(s.text).replace(/\n/g,'<br>')}</p>`:'';
+ else if(s.type=='skills')b=s.items.filter(i=>i.v.trim()).map(i=>`<p>${i.l?`<b>${esc(i.l)}:</b> `:''}${esc(i.v)}</p>`).join('');
+ else b=s.items.filter(e=>e.t||e.s||e.d).map(e=>`<div class="en"><div class="rw"><span>${esc(e.t)}</span><span>${esc(dr(e))}</span></div>${e.s?`<div class="sb">${esc(e.s)}</div>`:''}${e.d.trim()?`<ul>${e.d.split('\n').filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`).join('');
+ return b?`<h2>${esc(s.title)}</h2>${b}`:'';
+}
+function pv(){
+ const c=S.cfg,p=S.p,P=$('#paper'),st=P.style;
+ st.setProperty('--c',c.color);st.setProperty('--ff',FF[c.font]||FF.inter);st.setProperty('--fs',c.size+'pt');st.setProperty('--g',c.gap+'px');st.setProperty('--m',c.margin+'mm');
+ $('#pg').textContent=`@page{size:A4;margin:${c.margin}mm}`;
+ const ct=[p.city,p.phone,p.email].filter(Boolean).join(' | '),lk=p.links.split('\n').map(x=>x.trim()).filter(Boolean).join(' | ');
+ P.innerHTML=`<h1>${esc(p.name)||'Seu nome'}</h1>${p.title?`<div class="hl">${esc(p.title)}</div>`:''}${ct?`<div class="ct">${esc(ct)}</div>`:''}${lk?`<div class="ct">${esc(lk)}</div>`:''}`+S.sec.map(rs).join('');
+}
+function fit(){const z=Math.min(1,Math.max(.3,($('.stage').clientWidth-32)/794));$('#paper').style.setProperty('--z',z);$('#zm').value=z}
+
+/* Navegação */
+function nav(){
+ $('#ni').innerHTML=S.sec.map(s=>`<li data-id="${s.id}" class="${s.id==act?'on':''}"><span class="gr" aria-hidden="true" title="Arraste para reordenar">⋮⋮</span><button class="nb" data-go="${s.id}">${esc(s.title)||'Sem título'}</button><button class="eye" data-eye="${s.id}" aria-pressed="${s.vis}" aria-label="${s.vis?'Ocultar':'Mostrar'} seção ${esc(s.title)}" title="${s.vis?'Ocultar':'Mostrar'} no currículo">${s.vis?'●':'○'}</button></li>`).join('');
+ $('#n-p').classList.toggle('on',act=='p');$('#n-c').classList.toggle('on',act=='c');
+}
+
+/* Editor */
+const f=(l,k,v,t='text',ph='',er='')=>`<label>${l}${t=='ta'?`<textarea data-k="${k}" rows="4" placeholder="${ph}">${esc(v)}</textarea>`:`<input type="${t}" data-k="${k}" value="${esc(v)}" placeholder="${ph}"${k=='p.name'?' required':''}>`}${er?`<small class="er">${er}</small>`:''}</label>`,
+opt=(a,v)=>a.map(o=>`<option value="${o[0]}"${v==o[0]?' selected':''}>${o[1]}</option>`).join(''),
+rng=(l,k,a,b,st,v)=>`<label>${l}: ${v}<input type="range" data-k="cfg.${k}" min="${a}" max="${b}" step="${st}" value="${v}"></label>`,
+card=(s,i,j,e)=>{const k=`sec.${i}.items.${j}.`;return`<details class="card" open><summary>${esc(e.t||e.l)||'Novo item'}</summary><div class="ab"><button class="btn" data-act="up" data-j="${j}" aria-label="Mover para cima">↑</button><button class="btn" data-act="dn" data-j="${j}" aria-label="Mover para baixo">↓</button><button class="btn" data-act="rm" data-j="${j}">Remover</button></div>`+(s.type=='skills'?`<div class="g2">${f('Categoria',k+'l',e.l,'text','Ex.: Ferramentas')}${f('Itens (separados por vírgula)',k+'v',e.v)}</div>`:f('Título',k+'t',e.t,'text','Ex.: Analista de Dados — Empresa X')+f('Subtítulo (organização, local, link)',k+'s',e.s)+`<div class="g3">${f('Início',k+'a',e.a,'month')}${f('Fim',k+'b',e.b,'month')}<label><input type="checkbox" data-k="${k}cur"${e.cur?' checked':''}>Em andamento</label></div>`+f('Descrição (uma linha por tópico)',k+'d',e.d,'ta','Responsabilidades e resultados mensuráveis'))+'</details>'};
+function ed(){
+ const E=$('#ed');
+ if(act=='p'){const p=S.p;E.innerHTML='<h2>Dados pessoais</h2>'+f('Nome completo *','p.name',p.name,'text','','Informe seu nome')+f('Título profissional','p.title',p.title,'text','Ex.: Analista de Dados')+`<div class="g2">${f('Cidade / país','p.city',p.city)}${f('Telefone','p.phone',p.phone,'tel')}</div>`+f('E-mail','p.email',p.email,'email','','E-mail inválido')+f('Links (um por linha: LinkedIn, GitHub, portfólio)','p.links',p.links,'ta')}
+ else if(act=='c'){const c=S.cfg;E.innerHTML='<h2>Personalizar</h2>'+`<label>Cor de destaque<input type="color" data-k="cfg.color" value="${c.color}"></label><label>Fonte<select data-k="cfg.font">${opt([['inter','Inter (moderna)'],['arial','Arial (neutra)'],['serif','Georgia (clássica)']],c.font)}</select></label>`+rng('Tamanho do texto (pt)','size',9,12,.5,c.size)+rng('Espaço entre itens (px)','gap',2,14,1,c.gap)+rng('Margens da página (mm)','margin',8,24,1,c.margin)+`<label>Formato de data<select data-k="cfg.date">${opt([['m','mmm/aaaa (ago/2026)'],['n','mm/aaaa (08/2026)'],['y','aaaa (2026)']],c.date)}</select></label>`}
+ else{
+  const i=S.sec.findIndex(s=>s.id==act);if(i<0){act='p';nav();return ed()}
+  const s=S.sec[i],k=`sec.${i}.`;
+  const b=s.type=='text'?f('Conteúdo',k+'text',s.text,'ta','Escreva aqui…'):(s.items.length?s.items.map((e,j)=>card(s,i,j,e)).join(''):'<p class="em">Nenhum item ainda. Adicione o primeiro abaixo.</p>')+'<button class="btn" data-act="add">+ Adicionar item</button>';
+  E.innerHTML=`<div class="sh"><input class="st" data-k="${k}title" value="${esc(s.title)}" aria-label="Título da seção"><button class="btn" data-act="del">Excluir seção</button></div>`+b;
+ }
+ E.querySelectorAll('input[data-k]').forEach(i=>i.classList.toggle('bad',!i.checkValidity()));
+}
+const cur=()=>S.sec.find(s=>s.id==act);
+function setv(k,v){const a=k.split('.');let o=S;for(let i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v}
+
+$('#ed').addEventListener('input',e=>{
+ const t=e.target,k=t.dataset.k;if(!k)return;
+ setv(k,t.type=='checkbox'?t.checked:t.type=='range'?+t.value:t.value);
+ if(t.type!='checkbox')t.classList.toggle('bad',!t.checkValidity());
+ up();if(/^sec\.\d+\.title$/.test(k))nav();
+});
+$('#ed').addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const s=cur(),j=+b.dataset.j,it=s.items;
+ switch(b.dataset.act){
+  case'add':it.push(s.type=='skills'?nk():ne());break;
+  case'rm':if(!confirm('Remover este item?'))return;it.splice(j,1);break;
+  case'up':if(j>0)[it[j-1],it[j]]=[it[j],it[j-1]];break;
+  case'dn':if(j<it.length-1)[it[j+1],it[j]]=[it[j],it[j+1]];break;
+  case'del':if(!confirm(`Excluir a seção "${s.title}"? Esta ação não pode ser desfeita.`))return;S.sec=S.sec.filter(x=>x!==s);act='p';nav();toast('Seção excluída');break;
+ }
+ up();ed();
+});
+$('#nav').addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]'),y=e.target.closest('[data-eye]');
+ if(g){act=g.dataset.go;nav();ed();document.body.dataset.tab='ed'}
+ if(y){const s=S.sec.find(x=>x.id==y.dataset.eye);s.vis=!s.vis;up();nav()}
+});
+$('#add').innerHTML=CAT.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+$('#addb').onclick=()=>{
+ const[n,t]=CAT[+$('#add').value],s=mk(n,t,{items:t=='text'?[]:[t=='skills'?nk():ne()]});
+ S.sec.push(s);act=s.id;up();nav();ed();toast(`Seção "${n}" adicionada`);
+};
+
+/* Dados, PDF e interface */
+$('#tabs').onclick=e=>{const t=e.target.dataset.tab;if(t){document.body.dataset.tab=t;if(t=='pv')fit()}};
+$('#zm').oninput=e=>$('#paper').style.setProperty('--z',e.target.value);
+$('#clr').onclick=()=>{if(!confirm('Apagar todo o conteúdo do currículo atual?'))return;S=blank();act='p';up();nav();ed();toast('Currículo limpo')};
+$('#exj').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='curriculo.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Dados exportados')};
+$('#imb').onclick=()=>$('#imp').click();
+$('#imp').onchange=e=>{
+ const fl=e.target.files[0];if(!fl)return;const r=new FileReader();
+ r.onload=()=>{try{const o=JSON.parse(r.result);if(!ok(o))throw 0;S=o;act='p';up();nav();ed();toast('Dados importados')}catch(x){toast('Arquivo JSON inválido','err')}};
+ r.readAsText(fl);e.target.value='';
+};
+$('#pdf').onclick=()=>{
+ if(!S.p.name.trim()){act='p';nav();ed();toast('Informe seu nome antes de exportar','err');return}
+ toast('Escolha "Salvar como PDF" e desmarque "Cabeçalhos e rodapés". O texto fica selecionável.');
+ setTimeout(()=>window.print(),600);
+};
+if(window.Sortable)new Sortable($('#ni'),{animation:120,handle:'.gr',onEnd:e=>{const[m]=S.sec.splice(e.oldIndex,1);S.sec.splice(e.newIndex,0,m);up();nav();ed()}});
+nav();ed();pv();fit();save();
+</script>
+</body>
+</html>
