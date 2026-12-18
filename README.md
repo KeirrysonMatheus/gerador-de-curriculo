@@ -11,6 +11,7 @@ Aplicação web para criar currículos completos direto no navegador, sem cadast
 - **Personalização**: cor de destaque, fonte, tamanho, espaçamentos, margens e formato de data
 - **Exportação em PDF** com texto selecionável (pela impressão do navegador)
 - **Exportar/importar dados em JSON** para continuar depois ou fazer backup
+- **Análise de compatibilidade ATS**: nota de leitura, categorias, o que melhorar e o que o filtro entendeu do currículo, com comparação opcional com a descrição da vaga — usando o motor aberto [@veriworkly/ats-engine](https://github.com/VeriWorkly/ats-engine) (MIT), rodando 100% no navegador
 - **Salvamento automático** no navegador (localStorage) — nada sai do seu computador
 - Interface em português, responsiva, com abas no celular
 
@@ -22,7 +23,7 @@ Para gerar o PDF: botão **Exportar PDF**, escolha "Salvar como PDF" e desmarque
 
 ## Tecnologias
 
-HTML, CSS e JavaScript puro em um único arquivo, sem build e sem dependências de framework. Desenvolvido com apoio de IA (Claude Sonnet), com revisão e testes manuais do fluxo completo: criar, editar, reordenar, exportar e importar.
+HTML, CSS e JavaScript puro, sem build e sem dependências de framework. A análise ATS usa o pacote `@veriworkly/ats-engine` 0.22.0 (licença MIT, empacotado em `ats-engine.js` com os pacotes de idioma). Desenvolvido com apoio de IA (Claude Sonnet), com revisão e testes manuais do fluxo completo: criar, editar, reordenar, exportar e importar.
 
 ## Autor
 

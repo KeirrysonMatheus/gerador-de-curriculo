@@ -69,6 +69,23 @@ input.bad~.er{display:block}
 .paper .rw span+span{font-weight:400;white-space:nowrap;color:#444}
 .paper .sb{font-style:italic;color:#444;font-size:.92em}
 .paper ul{margin:3px 0 0;padding-left:1.2em}.paper li{margin:1px 0}
+.nw{font-size:10px;font-weight:600;background:var(--ac);color:#fff;border-radius:99px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.as{display:flex;align-items:center;gap:14px;margin:6px 0 14px}.as strong{font-size:16px}.as span{color:var(--t2)}
+.ring{--p:0;--c:var(--ac);flex:none;width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--bd) 0);display:grid;place-items:center}
+.ring b{width:58px;height:58px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:22px}
+.ah{font-size:14px;margin:16px 0 4px}.hint{display:block;color:var(--t2);margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chip{padding:2px 9px;border-radius:99px;font-size:12px;border:1px solid}
+.chip.y{background:#F0FDF4;color:#166534;border-color:#BBF7D0}.chip.n{background:#FFFBEB;color:#92400E;border-color:#FDE68A}
+.ck{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}.ck p{margin:0;color:var(--t2)}
+.ck i{flex:none;font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.ck .o{background:#16a34a}.ck .w{background:#d97706}.ck .x{background:#dc2626}
+#atsi p{margin:0 0 8px}
+.ck .i{background:#6b7280}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-bottom:6px}
+.cat{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;gap:6px}.cat span{color:var(--t2)}
+.rd{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:4px 12px}
+.rd div{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--bd)}.rd div:last-child{border:0}
+.rd span{flex:none;width:92px;color:var(--t2)}.rd b{font-weight:500;overflow-wrap:anywhere}.rd em{color:#b91c1c;font-style:normal}
 @media(max-width:900px){
 .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
 #tabs{display:flex}
@@ -99,6 +116,7 @@ html,body{height:auto;background:#fff}body{display:block}
   <div class="nl" id="n-p"><button class="nb" data-go="p">Dados pessoais</button></div>
   <ul id="ni"></ul>
   <div class="nl" id="n-c"><button class="nb" data-go="c">Personalizar</button></div>
+  <div class="nl" id="n-a"><button class="nb" data-go="a">Compatibilidade ATS<span class="nw">novo</span></button></div>
   <div class="add"><select id="add" aria-label="Tipo de nova seção"></select><button class="btn" id="addb">Adicionar</button></div>
  </nav>
  <section id="ed" aria-label="Editor"></section>
@@ -128,14 +146,22 @@ mk('Formação','entries',{items:[{t:'Universidade Exemplo',s:'Bacharelado em Si
 mk('Idiomas','text',{text:'Inglês avançado | Espanhol básico'})],
 cfg:{...DCFG}}),
 blank=()=>({p:{name:'',title:'',city:'',phone:'',email:'',links:''},sec:[mk('Resumo','text'),mk('Experiência','entries',{items:[ne()]}),mk('Formação','entries',{items:[ne()]}),mk('Competências','skills',{items:[nk()]})],cfg:{...DCFG}}),
-ok=o=>o&&o.p&&Array.isArray(o.sec)&&o.cfg;
+ok=o=>o&&o.p&&o.cfg&&Array.isArray(o.sec)&&o.sec.every(s=>s&&s.id&&Array.isArray(s.items)&&['text','entries','skills'].includes(s.type)),
+DATS={job:'',jd:'',intro:true},UK=KEY+'-ui',
+norm=o=>(o.ats={...DATS,...o.ats},o);
 let S,act='p';
-try{localStorage.removeItem('resume-builder-v1')}catch(e){}
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){}};
+S=rd(KEY);
+if(!ok(S))S=rd('resume-builder-v1'); /* migra dados antigos sem apagá-los */
 if(!ok(S))S=demo();
+S=norm(S);
+try{act=localStorage.getItem(UK)||'p'}catch(e){}
 
 function toast(m,k){const t=$('#toast');t.textContent=m;t.className='show '+(k||'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',4000)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$('#sv').textContent='Salvo automaticamente'}catch(e){$('#sv').textContent='Não foi possível salvar'}}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(S));$('#sv').textContent='Salvo automaticamente às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});save.f=0}
+ catch(e){$('#sv').textContent='⚠ Não salvo: exporte o JSON';if(!save.f){save.f=1;toast('Seu navegador bloqueou o armazenamento local (modo privado?). Use "Exportar JSON" para não perder seus dados.','err')}}
+}
 const up=()=>{save();pv()};
 
 /* Preview */
@@ -157,10 +183,79 @@ function pv(){
 }
 function fit(){const z=Math.min(1,Math.max(.3,($('.stage').clientWidth-32)/794));$('#paper').style.setProperty('--z',z);$('#zm').value=z}
 
+/* Compatibilidade ATS: motor @veriworkly/ats-engine (arquivo ats-engine.js) */
+const RL={ /* regra do motor -> [título, como corrigir] */
+'parse.text':['Texto suficiente para ler','O ATS precisa de pelo menos 50 palavras. Preencha mais seções e, ao exportar, mantenha o texto selecionável (nada de imagem ou digitalização).'],
+'parse.imageOnly':['Páginas só com imagem','Use um PDF com texto real, não imagens.'],
+'parse.roles':['Cargos reconhecidos','Escreva cada experiência com cargo, empresa e datas. Ex.: "Empresa — Cargo" com início e fim.'],
+'parse.roleCompleteness':['Experiências completas','Cada experiência precisa de cargo, empresa e datas de início e fim.'],
+'parse.contact':['Contato completo','Informe nome, e-mail e telefone em Dados pessoais.'],
+'contact.email':['E-mail encontrado','Informe um e-mail válido em Dados pessoais.'],
+'contact.position':['Contato no topo','Mantenha os dados de contato no início do currículo.'],
+'structure.experience':['Seção de experiência','Tenha uma seção chamada "Experiência" com seus cargos.'],
+'structure.education':['Seção de formação','Adicione uma seção chamada "Formação".'],
+'structure.skills':['Seção de competências','Adicione uma seção chamada "Competências" com suas ferramentas e habilidades.'],
+'format.length':['Tamanho do currículo','Currículos muito curtos ou muito longos perdem pontos. Detalhe o que você fez em cada experiência e mantenha entre 1 e 2 páginas.'],
+'format.letterSpacing':['Letras espaçadas','Evite espaçar as letras dos títulos; o ATS pode lê-las como letras soltas.'],
+'format.columns':['Colunas','Use uma coluna só. Colunas podem embaralhar a ordem de leitura.'],
+'format.tables':['Tabelas','Evite tabelas; use texto simples e tópicos.'],
+'format.photo':['Foto','Foto não ajuda no ATS e pode ocupar espaço. Prefira não incluir.'],
+'content.metrics':['Resultados com números','Inclua números nos tópicos: %, valores, prazos, volumes. Ex.: "Reduzi em 40% o tempo dos relatórios".'],
+'content.verbs':['Verbos de ação','Comece os tópicos com verbos de ação (criei, liderei, reduzi) em vez de "responsável por".'],
+'content.buzzwords':['Clichês','Troque expressões vagas ("proativo", "dinâmico") por fatos e resultados.'],
+'content.timeline':['Linha do tempo','Confira datas que se sobrepõem, estão fora de ordem ou deixam lacunas.'],
+'content.skillEvidence':['Competências com evidência','Mostre nas experiências onde você usou cada competência listada.'],
+'privacy.dateOfBirth':['Data de nascimento','Não é necessário informar a data de nascimento.'],
+'integrity.promptInjection':['Instruções ocultas para IA','Remova textos que tentam dar ordens a sistemas de triagem.'],
+'integrity.hiddenText':['Texto oculto','Remova texto invisível, minúsculo ou fora da página.'],
+'integrity.copiedPosting':['Texto copiado da vaga','Não cole requisitos da vaga no currículo; descreva o que você fez.'],
+'integrity.invisibleCharacters':['Caracteres invisíveis','Há caracteres invisíveis no texto. Reescreva os trechos copiados de outros lugares.'],
+'integrity.homoglyphs':['Letras parecidas','Há letras de outros alfabetos disfarçadas no texto. Redigite essas palavras.'],
+'integrity.keywordStuffing':['Excesso de palavras-chave','Uma mesma palavra repetida demais conta contra você. Cite cada competência com contexto.']},
+CL={parse:'Leitura',contact:'Contato',structure:'Estrutura',format:'Formato',content:'Conteúdo',writing:'Escrita',integrity:'Integridade'},
+VD={strong:'Boa leitura pelo ATS','needs-work':'Precisa de ajustes',weak:'Difícil de ler pelo ATS'},
+RS={met:['o','✓','Atendido'],partial:['w','!','Parcial'],missing:['x','✕','Ausente'],unverifiable:['i','i','Não verificável']};
+let atsP;
+const loadAts=()=>atsP||(atsP=new Promise((ok,no)=>{if(window.AtsEngine)return ok();const s=document.createElement('script');s.src='ats-engine.js';s.onload=ok;s.onerror=()=>{atsP=null;no()};document.head.appendChild(s)}));
+/* Texto do currículo na mesma ordem do PDF exportado (só seções visíveis) */
+function rtx(){
+ const p=S.p,l=[p.name,p.title,[p.city,p.phone,p.email].filter(Boolean).join(' | '),...p.links.split('\n').map(x=>x.trim()).filter(Boolean)];
+ S.sec.filter(s=>s.vis).forEach(s=>{const b=[];
+  if(s.type=='text'){if(s.text.trim())b.push(s.text.trim())}
+  else if(s.type=='skills')s.items.filter(i=>i.v.trim()).forEach(i=>b.push((i.l?i.l+': ':'')+i.v));
+  else s.items.filter(e=>e.t||e.s||e.d).forEach(e=>{b.push([e.t,dr(e)].filter(Boolean).join('  '));if(e.s)b.push(e.s);e.d.split('\n').filter(x=>x.trim()).forEach(x=>b.push('- '+x.trim()))});
+  if(b.length)l.push('',(s.title||'').toUpperCase(),...b)});
+ return l.join('\n');
+}
+function ats(){
+ const R=$('#atsr');if(!R)return;
+ loadAts().then(()=>{if($('#atsr')===R)atsDraw(R)},()=>{R.innerHTML='<p class="em">Não foi possível carregar o motor de análise. Confirme que o arquivo <b>ats-engine.js</b> está na mesma pasta do index.html e recarregue a página.</p>'});
+}
+function atsDraw(R){
+ const a=S.ats,job=(a.job||S.p.title||'').trim(),jd=a.jd.trim(),jt=jd?(job?`Vaga: ${job}\n\n${jd}`:jd):job?`Vaga: ${job}`:'';
+ let r;try{r=AtsEngine.check(rtx(),{languages:['pt'],region:'BR',...(jt?{jobDescription:jt}:{})})}catch(e){R.innerHTML='<p class="em">Não foi possível analisar este currículo. Preencha seus dados e tente de novo.</p>';return}
+ const sc=r.readinessScore,col=v=>v>=75?'#16a34a':v>=45?'#d97706':'#dc2626',ring=(v,t)=>`<div class="ring" style="--p:${v};--c:${col(v)}" role="img" aria-label="${t}: ${v} de 100"><b>${v}</b></div>`,
+ fx=[...r.failedChecks].sort((x,y)=>y.scoreImpact-x.scoreImpact),kw=r.matchedKeywordGroups||{hard:r.matchedKeywords},ms=r.missingKeywordGroups||{hard:r.missingKeywords,soft:[]},P=r.parsed,
+ ch=(g,c)=>g.map(w=>`<span class="chip ${c}">${c=='y'?'✓ ':''}${esc(w)}</span>`).join(''),
+ mo=m=>m?(m.month?String(m.month).padStart(2,'0')+'/':'')+m.year:'';
+ R.innerHTML=`<div class="as">${ring(sc,'Nota de leitura')}<div><strong>${VD[r.verdict]||''}</strong><br><span>Nota de leitura pelo ATS · ${r.checksPassed} de ${r.checksTotal} verificações aprovadas</span></div></div>`
+ +`<div class="cats">${r.categories.filter(c=>CL[c.category]).map(c=>`<div class="cat"><span>${CL[c.category]}</span><b style="color:${col(c.score)}">${c.score}</b></div>`).join('')}</div>`
+ +(r.jobMatchScore==null?'<small class="hint">Informe o cargo desejado para ver a aderência à vaga.</small>':`<h3 class="ah">Aderência ${jd?'à vaga':'ao cargo'}</h3><div class="as">${ring(r.jobMatchScore,'Aderência')}<div><span>${jd?'Comparação com a descrição da vaga que você colou.':'Compara só o nome do cargo. Cole a descrição da vaga para uma análise por requisito.'}</span></div></div>`
+ +((kw.hard||[]).length+(ms.hard||[]).length?`<div class="chips">${ch(kw.hard||[],'y')}${ch(ms.hard||[],'n')}</div><small class="hint">Em amarelo, termos da vaga que não aparecem no currículo. Inclua só o que você realmente domina.</small>`:'')
+ +(r.requirements.length?`<h3 class="ah">Requisitos da vaga</h3>${r.requirements.map(q=>{const s=RS[q.status]||RS.unverifiable;return`<div class="ck"><i class="${s[0]}" aria-label="${s[2]}">${s[1]}</i><div>${esc(q.text)}</div></div>`}).join('')}`:''))
+ +`<h3 class="ah">O que melhorar${fx.length?'':' (nada por aqui)'}</h3>`+fx.map(f=>{const k=f.id.replace('ats-v2.',''),m=RL[k],s=f.severity=='error'?['x','✕']:f.severity=='warning'?['w','!']:['i','i'];return`<div class="ck"><i class="${s[0]}">${s[1]}</i><div><b>${esc(m?m[0]:k)}</b><p>${esc(m?m[1]:f.fix)}${f.scoreImpact?` (−${f.scoreImpact} pts)`:''}</p></div></div>`}).join('')
+ +`<h3 class="ah">O que o ATS entendeu do seu currículo</h3><div class="rd">`
+ +[['Nome',P.name],['E-mail',P.email],['Telefone',P.phone],['Experiência',P.monthsOfExperience?[Math.floor(P.monthsOfExperience/12)&&`${Math.floor(P.monthsOfExperience/12)} ano${P.monthsOfExperience>=24?'s':''}`,P.monthsOfExperience%12&&`${P.monthsOfExperience%12} ${P.monthsOfExperience%12>1?'meses':'mês'}`].filter(Boolean).join(' e '):''],['Competências',(P.skills||[]).join(', ')]].map(x=>`<div><span>${x[0]}</span><b>${esc(x[1])||'<em>não encontrado</em>'}</b></div>`).join('')
+ +(P.roles||[]).map(x=>`<div><span>Cargo</span><b>${esc(x.title)||'<em>?</em>'} · ${esc(x.employer)||'<em>empresa não encontrada</em>'} · ${mo(x.start)||'?'} – ${x.current?'atual':mo(x.end)||'?'}</b></div>`).join('')
+ +(P.education||[]).map(x=>`<div><span>Formação</span><b>${esc(x.school)||'<em>?</em>'}${x.credential?' · '+esc(x.credential):''}</b></div>`).join('')+'</div>'
+ +'<small class="hint">Motor: @veriworkly/ats-engine (código aberto, regras publicadas). É uma estimativa para o candidato: cada empresa configura o próprio ATS, e a nota não garante aprovação.</small>';
+}
+
 /* Navegação */
 function nav(){
  $('#ni').innerHTML=S.sec.map(s=>`<li data-id="${s.id}" class="${s.id==act?'on':''}"><span class="gr" aria-hidden="true" title="Arraste para reordenar">⋮⋮</span><button class="nb" data-go="${s.id}">${esc(s.title)||'Sem título'}</button><button class="eye" data-eye="${s.id}" aria-pressed="${s.vis}" aria-label="${s.vis?'Ocultar':'Mostrar'} seção ${esc(s.title)}" title="${s.vis?'Ocultar':'Mostrar'} no currículo">${s.vis?'●':'○'}</button></li>`).join('');
- $('#n-p').classList.toggle('on',act=='p');$('#n-c').classList.toggle('on',act=='c');
+ $('#n-p').classList.toggle('on',act=='p');$('#n-c').classList.toggle('on',act=='c');$('#n-a').classList.toggle('on',act=='a');
+ try{localStorage.setItem(UK,act)}catch(e){}
 }
 
 /* Editor */
@@ -172,6 +267,15 @@ function ed(){
  const E=$('#ed');
  if(act=='p'){const p=S.p;E.innerHTML='<h2>Dados pessoais</h2>'+f('Nome completo *','p.name',p.name,'text','','Informe seu nome')+f('Título profissional','p.title',p.title,'text','Ex.: Analista de Dados')+`<div class="g2">${f('Cidade / país','p.city',p.city)}${f('Telefone','p.phone',p.phone,'tel')}</div>`+f('E-mail','p.email',p.email,'email','','E-mail inválido')+f('Links (um por linha: LinkedIn, GitHub, portfólio)','p.links',p.links,'ta')}
  else if(act=='c'){const c=S.cfg;E.innerHTML='<h2>Personalizar</h2>'+`<label>Cor de destaque<input type="color" data-k="cfg.color" value="${c.color}"></label><label>Fonte<select data-k="cfg.font">${opt([['inter','Inter (moderna)'],['arial','Arial (neutra)'],['serif','Georgia (clássica)']],c.font)}</select></label>`+rng('Tamanho do texto (pt)','size',9,12,.5,c.size)+rng('Espaço entre itens (px)','gap',2,14,1,c.gap)+rng('Margens da página (mm)','margin',8,24,1,c.margin)+`<label>Formato de data<select data-k="cfg.date">${opt([['m','mmm/aaaa (ago/2026)'],['n','mm/aaaa (08/2026)'],['y','aaaa (2026)']],c.date)}</select></label>`}
+ else if(act=='a'){const a=S.ats;E.innerHTML='<h2>Compatibilidade com filtros ATS</h2>'
+  +`<details class="card" id="atsi"${a.intro?' open':''}><summary>O que é um filtro ATS?</summary>
+   <p><b>ATS</b> (Applicant Tracking System, ou sistema de rastreamento de candidatos) é o software que muitas empresas usam para receber, organizar e filtrar currículos. Exemplos: Gupy, Kenoby, Workday e Greenhouse.</p>
+   <p><b>Como funciona:</b> o ATS lê o arquivo e transforma o currículo em dados (nome, cargos, datas, competências). Depois, recrutadores buscam e ordenam candidatos por palavras-chave e critérios da vaga.</p>
+   <p><b>Por que currículos são barrados:</b> formato que o robô não lê bem (colunas, tabelas, imagens), seções fora do padrão, datas ausentes e falta das palavras que a vaga pede.</p>
+   <p><b>Este teste:</b> usa o motor aberto @veriworkly/ats-engine para ler o seu currículo como um ATS e mostrar o que ele entenderia, com nota e dicas. É uma estimativa: cada empresa configura seu ATS de um jeito e a nota não garante aprovação. Cite apenas competências que você realmente tem.</p></details>`
+  +f('Cargo ou vaga desejada','ats.job',a.job,'text',S.p.title||'Ex.: Analista de Dados')
+  +f('Descrição da vaga (opcional, para comparar requisito por requisito)','ats.jd',a.jd,'ta','Cole aqui o texto da vaga, de preferência com um requisito por linha')
+  +'<div id="atsr"><p class="em">Analisando…</p></div>';ats()}
  else{
   const i=S.sec.findIndex(s=>s.id==act);if(i<0){act='p';nav();return ed()}
   const s=S.sec[i],k=`sec.${i}.`;
@@ -188,7 +292,9 @@ $('#ed').addEventListener('input',e=>{
  setv(k,t.type=='checkbox'?t.checked:t.type=='range'?+t.value:t.value);
  if(t.type!='checkbox')t.classList.toggle('bad',!t.checkValidity());
  up();if(/^sec\.\d+\.title$/.test(k))nav();
+ if(k.slice(0,4)=='ats.'){clearTimeout(ats.d);ats.d=setTimeout(ats,300)}
 });
+$('#ed').addEventListener('toggle',e=>{if(e.target.id=='atsi'){S.ats.intro=e.target.open;save()}},true);
 $('#ed').addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const s=cur(),j=+b.dataset.j,it=s.items;
@@ -215,12 +321,12 @@ $('#addb').onclick=()=>{
 /* Dados, PDF e interface */
 $('#tabs').onclick=e=>{const t=e.target.dataset.tab;if(t){document.body.dataset.tab=t;if(t=='pv')fit()}};
 $('#zm').oninput=e=>$('#paper').style.setProperty('--z',e.target.value);
-$('#clr').onclick=()=>{if(!confirm('Apagar todo o conteúdo do currículo atual?'))return;S=blank();act='p';up();nav();ed();toast('Currículo limpo')};
+$('#clr').onclick=()=>{if(!confirm('Apagar todo o conteúdo do currículo atual?'))return;S=norm(blank());act='p';up();nav();ed();toast('Currículo limpo')};
 $('#exj').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='curriculo.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Dados exportados')};
 $('#imb').onclick=()=>$('#imp').click();
 $('#imp').onchange=e=>{
  const fl=e.target.files[0];if(!fl)return;const r=new FileReader();
- r.onload=()=>{try{const o=JSON.parse(r.result);if(!ok(o))throw 0;S=o;act='p';up();nav();ed();toast('Dados importados')}catch(x){toast('Arquivo JSON inválido','err')}};
+ r.onload=()=>{try{const o=JSON.parse(r.result);if(!ok(o))throw 0;S=norm(o);act='p';up();nav();ed();toast('Dados importados')}catch(x){toast('Arquivo JSON inválido','err')}};
  r.readAsText(fl);e.target.value='';
 };
 $('#pdf').onclick=()=>{
@@ -229,6 +335,11 @@ $('#pdf').onclick=()=>{
  setTimeout(()=>window.print(),600);
 };
 if(window.Sortable)new Sortable($('#ni'),{animation:120,handle:'.gr',onEnd:e=>{const[m]=S.sec.splice(e.oldIndex,1);S.sec.splice(e.newIndex,0,m);up();nav();ed()}});
+addEventListener('pagehide',save);
+addEventListener('storage',e=>{ /* outra aba salvou: carrega a versão mais nova */
+ if(e.key!=KEY||!e.newValue)return;
+ try{const o=JSON.parse(e.newValue);if(!ok(o))return;S=norm(o);nav();ed();pv();toast('Atualizado com as alterações feitas em outra aba')}catch(x){}
+});
 nav();ed();pv();fit();save();
 </script>
 </body>
